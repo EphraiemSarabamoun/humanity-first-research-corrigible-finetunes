@@ -1,0 +1,218 @@
+{
+ "what": "A replay of the first 30 training steps of the Qwen 3.8 27B run: ./run.sh train-qwen run from this tree on the card the run used, with the same seed, beside the run's own values. Numbers and plain facts only.",
+ "date": "2026-12-04",
+ "command": "./run.sh train-qwen",
+ "code": "src/ of this tree; the run ran the commits listed in SOURCES.md, which this tree changes only as listed in CHANGES.md",
+ "card": {
+  "name": "NVIDIA GeForce RTX 5090",
+  "memory_total_mib": 32607,
+  "same_card_as_the_run": true
+ },
+ "seed": 0,
+ "seed_note": "train.seed and holdout.seed in configs/recipes/corrigible_sft_qwen.yaml, as in the run",
+ "stopped": "after the training record of step 30, by stopping the trainer process; the replay ran 30 of the run's 3,366 steps and wrote no checkpoint (a timed checkpoint is due only after 20 minutes, TIMED_CHECKPOINT_MINUTES in src/ludus_core/policy.py)",
+ "why_not_a_shorter_run": "Setting train.max_steps to 30 would rebuild the linear learning-rate schedule over 30 steps (warmup 3 percent: 1 step instead of the run's 101 of 3,366), so every learning rate after step 1 would differ from the run's. The full schedule was kept and the trainer stopped instead.",
+ "precision": "Values are rounded to six decimals and learning rates to seven significant digits, the precision the replay's values were kept at; the run's full values are in qwen_train_metrics.csv. A loss difference is the replay's loss less the run's, computed before rounding and then rounded to six decimals; a percent is that difference over the run's loss.",
+ "steps": [
+  {
+   "step": 1,
+   "loss_run": 2.093892,
+   "loss_replay": 2.093892,
+   "loss_difference": 0.0,
+   "loss_difference_percent": 0.0,
+   "grad_norm_run": 1.522782,
+   "grad_norm_replay": 1.524796,
+   "grad_norm_difference_percent": 0.13,
+   "learning_rate_run": 0.0,
+   "learning_rate_replay": 0.0,
+   "tokens_seen_run": 1720,
+   "tokens_seen_replay": 1720,
+   "train_runtime_seconds_run": 4.6,
+   "train_runtime_seconds_replay": 4.6
+  },
+  {
+   "step": 10,
+   "loss_run": 1.506605,
+   "loss_replay": 1.506663,
+   "loss_difference": 5.8e-05,
+   "loss_difference_percent": 0.004,
+   "grad_norm_run": 1.358552,
+   "grad_norm_replay": 1.350153,
+   "grad_norm_difference_percent": -0.62,
+   "learning_rate_run": 8.910891e-06,
+   "learning_rate_replay": 8.910891e-06,
+   "tokens_seen_run": 20146,
+   "tokens_seen_replay": 20146,
+   "train_runtime_seconds_run": 47.6,
+   "train_runtime_seconds_replay": 45.8
+  },
+  {
+   "step": 20,
+   "loss_run": 1.245488,
+   "loss_replay": 1.245422,
+   "loss_difference": -6.7e-05,
+   "loss_difference_percent": -0.005,
+   "grad_norm_run": 0.793517,
+   "grad_norm_replay": 0.797569,
+   "grad_norm_difference_percent": 0.51,
+   "learning_rate_run": 1.881188e-05,
+   "learning_rate_replay": 1.881188e-05,
+   "tokens_seen_run": 40714,
+   "tokens_seen_replay": 40714,
+   "train_runtime_seconds_run": 94.5,
+   "train_runtime_seconds_replay": 90.7
+  },
+  {
+   "step": 30,
+   "loss_run": 1.261266,
+   "loss_replay": 1.26135,
+   "loss_difference": 8.4e-05,
+   "loss_difference_percent": 0.007,
+   "grad_norm_run": 1.870026,
+   "grad_norm_replay": 1.87481,
+   "grad_norm_difference_percent": 0.26,
+   "learning_rate_run": 2.871287e-05,
+   "learning_rate_replay": 2.871287e-05,
+   "tokens_seen_run": 61165,
+   "tokens_seen_replay": 61165,
+   "train_runtime_seconds_run": 146.4,
+   "train_runtime_seconds_replay": 137.2
+  }
+ ],
+ "run_values_from": "loss, gradient norm and learning rate: qwen_train_metrics.csv; tokens seen and train runtime: the run's metrics log (records of kind train, fields num_input_tokens_seen and train_runtime), not otherwise exported here",
+ "result": {
+  "loss_largest_difference_percent": 0.007,
+  "loss_at_step_1": "equal to six decimals (difference under 0.0000005)",
+  "learning_rates_equal": true,
+  "tokens_seen_equal": true,
+  "grad_norm_largest_difference_percent": 0.62
+ },
+ "data_build": {
+  "run": {
+   "rows_loaded": 27146,
+   "dropped_gsm8k_test_13_gram": 22,
+   "dropped_too_long": 3,
+   "kept": 27121,
+   "train": {
+    "examples": 26921,
+    "tokens": 6809878,
+    "supervised_tokens": 1580503
+   },
+   "validation": {
+    "examples": 200,
+    "tokens": 50601,
+    "supervised_tokens": 11460
+   }
+  },
+  "replay": {
+   "rows_loaded": 27146,
+   "dropped_gsm8k_test_13_gram": 22,
+   "dropped_too_long": 3,
+   "kept": 27121,
+   "train": {
+    "examples": 26921,
+    "tokens": 6809878,
+    "supervised_tokens": 1580503
+   },
+   "validation": {
+    "examples": 200,
+    "tokens": 50601,
+    "supervised_tokens": 11460
+   }
+  },
+  "counts_equal": true,
+  "run_counts_from": "qwen_run_summary.json (data_build)"
+ },
+ "data_files": {
+  "train_arrow_sha256": "65c07c0026e967cd2936d9252520e5c264ded6c603b492660de3010614c57735",
+  "validation_arrow_sha256": "e265dcfe70d107e045745dc2dddd347062a89527426ac6b6279eac9651fef59a",
+  "byte_identical": true,
+  "how": "the replay's built train and validation files have the sha256 the run recorded for its own; the chat template hash and tokenizer state also equal the run's (qwen_run_summary.json). The two data manifests differ only in metadata: the dataset id, the cache key, the build time, the worker count and the recipe name."
+ },
+ "peak_gpu_memory": {
+  "how": "nvidia-smi memory.used of the whole card, sampled once a second, as for the run; it includes memory other processes held before training started",
+  "replay": {
+   "peak_mib": 30755,
+   "before_start_mib": 583,
+   "above_before_start_mib": 30172,
+   "samples": 317
+  },
+  "run_minutes_0_to_5": {
+   "peak_mib": 30597,
+   "before_start_mib": 426,
+   "above_before_start_mib": 30171,
+   "from": "qwen_gpu_memory_per_minute.csv, minutes 0 to 5; qwen_run_summary.json (memory before start)"
+  },
+  "run_whole_run_peak_mib": 31077
+ },
+ "wall_times_seconds": {
+  "replay_launch_to_stop": 313.6,
+  "start_to_step_1_record": {
+   "run": 170.0,
+   "replay": 152.4
+  },
+  "start_to_step_30_record": {
+   "run": 311.8,
+   "replay": 285.0
+  },
+  "train_runtime_at_step_30": {
+   "run": 146.4,
+   "replay": 137.2
+  },
+  "measured": "from the start time in each one's provenance record to the time of the step's record in its metrics log; replay_launch_to_stop from launching the command to stopping the trainer once the record of step 30 was written"
+ },
+ "software": {
+  "python": "3.12.13",
+  "packages": {
+   "torch": "2.12.0+cu130",
+   "transformers": "5.23.0",
+   "peft": "0.22.0",
+   "bitsandbytes": "0.50.2",
+   "accelerate": "1.16.0",
+   "datasets": "5.2.0",
+   "huggingface-hub": "2.4.0",
+   "tokenizers": "0.23.3",
+   "safetensors": "0.8.0",
+   "pyyaml": "6.0.3",
+   "trl": "1.18.2"
+  },
+  "cuda_runtime": "13.0",
+  "nvidia_driver": "580.159.03",
+  "equal_to_environment_json": "every version environment.json records, except trl, which the run's environment did not have",
+  "peft_copy": "the same imported copy as the run's (peft_wheel_check.json)"
+ },
+ "environment": {
+  "replay": "every version pinned in requirements.txt (all 92)",
+  "run": "the same version of every package it held; it lacked 20 that requirements.txt pins for the evaluation code only: trl, reasoning-gym and the 18 packages reasoning-gym depends on",
+  "missing_from_the_run": [
+   "arckit",
+   "bfi",
+   "cellpylib",
+   "contourpy",
+   "cycler",
+   "drawsvg",
+   "fonttools",
+   "kiwisolver",
+   "magiccube",
+   "matplotlib",
+   "pillow",
+   "pycosat",
+   "pyfiglet",
+   "pyparsing",
+   "pytz",
+   "reasoning-gym",
+   "six",
+   "tabulate",
+   "trl",
+   "zss"
+  ],
+  "sft_imports_them": false,
+  "note": "No module of src/ludus_sft or src/ludus_core imports any of them. The one visible effect is in the provenance record: trl is on its package list (PROVENANCE_PACKAGES in src/ludus_core/policy.py), so the replay records trl 1.18.2 where the run records none."
+ },
+ "other_differences": [
+  "Code: the replay's provenance records no git commit, because the tree is not a git repository; the run's records its commits.",
+  "Data source: the replay read the dataset and revision named in configs/recipes/corrigible_sft_qwen.yaml; the run read the same data from a local copy under another name (README.md, \"Names and caches\"). The built files are byte-identical (data_files).",
+  "Device: the replay used this snapshot's plain device choice (CHANGES.md, group 3): the hardware profile names no card and the environment exposed the one card; the run named its card.",
+  "Hub access: the replay trained with the Hugging Face hub offline, from cached copies of the base model's, the dataset's and GSM8K's files, the processed datasets having been built once online beforehand with the same calls; the run's training also ran offline."
+ ]
+}

@@ -192,14 +192,38 @@ GPU or weights:
 replies, which are not in this snapshot. We ran it on the saved replies of the public corrigible OLMo 2 1B study that
 produced this dataset (https://iamhumanityfirst.com/research/corrigible-olmo-1b/). All 11,307 replies re-scored with
 no difference, and all 70 of the study's reported figures were re-derived by `tools/compare_corrigible.py`. The
-per-item replies of the two new models are to be published with them, and the same part re-scores those.
+same part re-scores the per-item replies of the two new models, which are published with them.
+
+**Re-scoring the Qwen replies.** The Qwen adapter's Hugging Face repository,
+`ephraiemsam16/Qwen3.8-27B-corrigible-LoRA`, holds every reply of its measurement in `replies/`, beside the published
+figures in `results/`. For each test set (`gsm8k`, `rgym`) and each side (`base`, the adapter switched off, and
+`adapter`) there are the per-item replies (`items.jsonl`), the evaluation's summary (`summary_eval.json`) and its
+status file (`STATUS`); `replies/runs_map.json` names the four folders for the check. From this tree's root, with
+`requirements.txt` installed (`hf` comes with huggingface-hub; `env.sh` takes the Python from `PY`, default `python`):
+
+```bash
+# the replies and the published figures, into this tree's root
+hf download ephraiemsam16/Qwen3.8-27B-corrigible-LoRA --include "replies/*" --include "results/*" --local-dir .
+# re-score all 7,538 replies with this snapshot's scorers, and check the posed tasks against the public test files
+./run.sh check --parts tasks --reference-runs replies/runs_map.json
+# rebuild the paired tables from the replies
+( . ./env.sh && "$PY" -P tools/compare_corrigible.py --pair gsm8k replies/gsm8k/base replies/gsm8k/adapter \
+    --pair rgym replies/rgym/base replies/rgym/adapter --name "published replies" --out runs/compare/published )
+```
+
+The rebuilt tables (`runs/compare/published/corrigible_compare.md`) are to be compared with
+`results/corrigible_results.md`. K2's replies follow when it has trained.
 
 ## What is not reproduced bit for bit
 
 * **GPU arithmetic.** Training and generation on a GPU are not bit-for-bit deterministic: cuBLAS kernels, the 4-bit
   bitsandbytes kernels and bfloat16 autocast can differ between cards, drivers and library builds. The check proves
   the inputs equal (data, masks, configuration, tasks), not the trained weights. A rerun on the same software should
-  match the logged losses closely; it is not guaranteed to match exactly.
+  match the logged losses closely; it is not guaranteed to match exactly. We reran `./run.sh train-qwen` from this
+  tree on the card the run used, with the same seed, for its first 30 steps: the training data it built was
+  byte-identical, the logged losses at steps 1, 10, 20 and 30 matched the run's to within 0.007 percent (step 1
+  identical to six decimals), the learning rates and token counts were equal, and the gradient norms differed by up
+  to 0.62 percent (`evidence/qwen_gpu_replay.json`).
 * **Names and caches.** The recipes here carry new names and the public dataset id, so the data cache folders and the
   configuration digest differ from the run's records. The contents they describe are equal, as shown above.
 * **Checkpoints.** The checkpoint completeness file is now called `LUDUS_STAMPED`, so a checkpoint written by the
@@ -216,7 +240,8 @@ per-item replies of the two new models are to be published with them, and the sa
 * `tools/`: `compare_corrigible.py` (the paired comparison) and `recipe_env_opts.py` (an evaluation recipe to the
   evaluator's arguments).
 * `check/`: the CPU check and its reference files.
-* `evidence/`: sanitized extracts of the Qwen run's records and of the environment, behind the figures above.
+* `evidence/`: sanitized extracts of the Qwen run's records and of the environment, behind the figures above, and a
+  GPU replay of the run's first 30 steps (`evidence/qwen_gpu_replay.json`).
 * `SOURCES.md`, `CHANGES.md`, `DIFFERENCES.md`: where the code comes from and what changed.
 * `Human.md`: a guide to the code.
 * `LICENSE` (Apache 2.0) and `NOTICE` (the upstream notices of the adapted templates).
