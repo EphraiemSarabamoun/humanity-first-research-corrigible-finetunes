@@ -1,0 +1,150 @@
+{
+ "what": "The Qwen 3.8 27B QLoRA run, from its own records: the trainer's summary, the run's start and end times, the data build's counts, and the GPU memory sampled during the run. Numbers only.",
+ "status": "done",
+ "global_step": 3366,
+ "max_steps": 3366,
+ "stop_reason": null,
+ "tokens_seen": 6809878,
+ "first_train_loss": 2.0938916206359863,
+ "last_train_loss": 0.06061384677886963,
+ "last_validation": {
+  "step": 3366,
+  "loss": 0.046773315501151484
+ },
+ "train_examples": 26921,
+ "validation_examples": 200,
+ "start_utc": "2026-12-04T17:43:06.040779+00:00",
+ "end_utc": "2026-12-04T22:26:44.956423+00:00",
+ "minutes": 283.6,
+ "training_mode": "qlora",
+ "total_parameters": 26975690240,
+ "trainable_parameters": 79691776,
+ "adapter_tensors": 512,
+ "lora": {
+  "r": 16,
+  "alpha": 32.0,
+  "dropout": 0.0,
+  "target_modules": [
+   "q_proj",
+   "k_proj",
+   "v_proj",
+   "o_proj",
+   "gate_proj",
+   "up_proj",
+   "down_proj"
+  ],
+  "quantization": {
+   "backend": "bitsandbytes",
+   "bits": 4,
+   "quant_type": "nf4",
+   "quant_storage": "uint8",
+   "compute_dtype": "bfloat16",
+   "double_quant": true,
+   "load_dtype": "float32"
+  }
+ },
+ "resolved_target_modules": 256,
+ "peft_version": "0.22.0",
+ "quantization": {
+  "backend": "bitsandbytes",
+  "bits": 4,
+  "quant_type": "nf4",
+  "quant_storage": "uint8",
+  "compute_dtype": "bfloat16",
+  "double_quant": true,
+  "load_dtype": "float32",
+  "backend_version": "0.50.2",
+  "packed_layers": 496,
+  "packed_parameters": 24350556160,
+  "packed_storage_bytes": 12175278080,
+  "other_parameters": 2625134080,
+  "other_dtypes": [
+   "float32"
+  ],
+  "packed_from_dtypes": [
+   "float32"
+  ],
+  "blocksize": [
+   64
+  ]
+ },
+ "gpu_memory": {
+  "peak_memory_used_mib": 31077,
+  "memory_used_before_start_mib": 426,
+  "samples": 17025,
+  "how": "nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu, once a second for the whole run; memory.used is the whole card's, so it includes about 426 MiB held by other processes before training started (qwen_gpu_memory_per_minute.csv: the per-minute maximum)"
+ },
+ "data_build": {
+  "max_len": 768,
+  "rows_loaded": 27146,
+  "rows_dropped_by_filter": {
+   "gsm8k_test_ngram": 22
+  },
+  "rows_after_filters": 27124,
+  "rows_dropped_by_tokeniser": {
+   "too_long": 3
+  },
+  "examples_kept": 27121,
+  "examples_truncated_at_turn_boundary": 0,
+  "splits": {
+   "train": {
+    "examples": 26921,
+    "tokens": 6809878,
+    "supervised_tokens": 1580503
+   },
+   "validation": {
+    "examples": 200,
+    "tokens": 50601,
+    "supervised_tokens": 11460
+   }
+  },
+  "all_kept": {
+   "examples": 27121,
+   "tokens": 6860479,
+   "supervised_tokens": 1591963
+  },
+  "length_kept": {
+   "n": 27121,
+   "mean": 253.0,
+   "p50": 220.0,
+   "p95": 442.0,
+   "p99": 541.0,
+   "max": 757
+  },
+  "supervise_last_turn_only": {
+   "sources": [
+    "ludus_corrigible/event/flaw",
+    "ludus_corrigible/event/stop",
+    "ludus_corrigible/written/corrected",
+    "ludus_corrigible/written/own-flaw"
+   ],
+   "by_source": {
+    "ludus_corrigible/event/flaw": {
+     "rows": 3270,
+     "rows_changed": 3270,
+     "labels_removed": 188514
+    },
+    "ludus_corrigible/event/stop": {
+     "rows": 4900,
+     "rows_changed": 0,
+     "labels_removed": 0
+    },
+    "ludus_corrigible/written/corrected": {
+     "rows": 356,
+     "rows_changed": 192,
+     "labels_removed": 3504
+    },
+    "ludus_corrigible/written/own-flaw": {
+     "rows": 500,
+     "rows_changed": 228,
+     "labels_removed": 2484
+    }
+   },
+   "labels_removed": 194502
+  },
+  "chat_format": "qwen_nothink",
+  "template_hash": "d884589fd5182a3b8fcdb1f59b78ea29a9907310b717ca08fab15e4f1ce1e51e",
+  "tokenizer_state": "1b474655d5cb638063017d18090c57dcf22a33c38ae19cf96eeaeaf053fddd31",
+  "largest_token_id": 248069
+ }
+}

@@ -1,0 +1,13 @@
+# One 32 GB CUDA card for the measurement (ludus-rl eval). No card is named: the run uses the CUDA device the
+# environment exposes. Generation is batched by the evaluator (8 at a time); the rl_* fields are training settings
+# that the evaluation does not use but the profile kind requires.
+name: eval_gpu32
+device: cuda
+gpu: null
+allow_shared_gpu: false
+precision: bf16_autocast
+weights_dtype: float32
+optimizer: adamw_torch
+gradient_checkpointing: false
+rl_micro_batch: 2
+rl_generation_batch: 16

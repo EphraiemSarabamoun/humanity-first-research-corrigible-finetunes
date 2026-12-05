@@ -1,0 +1,35 @@
+Corrigible fine-tunes of Qwen 3.8 27B and K2 Horizon 3.7B: training and measurement code.
+
+This snapshot is licensed under the Apache License, Version 2.0 (LICENSE).
+
+It contains material adapted from third-party work, each licensed under the Apache License, Version 2.0. The upstream
+copyright notices are kept here, and each adaptation is marked as modified next to its definition in the source.
+
+1. src/ludus_core/chat.py, QWEN_NOTHINK_TEMPLATE and the qwen_nothink encoder: an adaptation of the chat template of
+   Qwen/Qwen3.8-27B (revision 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0), narrowed to text-only system, user and
+   assistant messages with thinking switched off.
+
+      Copyright 2026 Alibaba Cloud
+
+2. src/ludus_core/chat.py, K2_NOTHINK_TEMPLATE and the k2_nothink encoder: an adaptation of the K2 Horizon chat template
+   that ships inside the K2 Horizon GGUF release (IFM/K2-Horizon-3.7B-GGUF, file K2-Horizon-4B-Q4_K_M.gguf), narrowed to
+   text-only system, user and assistant messages with thinking switched off. The K2 Horizon model release
+   (IFM/K2-Horizon-3.7B) carries the same notice.
+
+      Copyright 2026 Mohamed bin Zayed University of Artificial Intelligence (MBZUAI)
+
+3. src/ludus_core/chat.py, TULU_TEMPLATE and the module docstring: the chat template that ships in the
+   tokenizer_config.json of the Allen Institute for AI's OLMo 2 1B SFT model (allenai/OLMo-2-0425-1B-SFT, revision
+   0d85a3d037876ce6ac7d4311d994400fc66ac27f), quoted unchanged. Neither fine-tune here uses that format.
+
+      Allen Institute for AI (Ai2), Apache License 2.0
+      https://huggingface.co/allenai/OLMo-2-0425-1B-SFT
+
+   The repository at that revision carries no LICENSE file and no copyright line; its model card gives the licence
+   as apache-2.0 and says "OLMo 2 is licensed under the Apache 2.0 license."
+
+Not included, used at run time under their own licences: the base models' weights and code (Qwen/Qwen3.8-27B and
+IFM/K2-Horizon-3.7B, Apache License 2.0; K2 Horizon's two code files are loaded only at the sha256 digests pinned in
+configs/model/k2-horizon-3.7b.yaml), the training data (ephraiemsam16/corrigible-post-training-data, CC BY 4.0, whose
+GSM8K text is MIT-licensed and whose reasoning-gym problems are Apache License 2.0), GSM8K (openai/gsm8k, MIT), and the
+Python packages in requirements.txt.

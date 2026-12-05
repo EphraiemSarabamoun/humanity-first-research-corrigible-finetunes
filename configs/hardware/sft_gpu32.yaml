@@ -1,0 +1,14 @@
+# One 32 GB CUDA card for supervised fine-tuning. No card is named: the run uses the CUDA device the environment
+# exposes (set CUDA_VISIBLE_DEVICES to one card). fp32 master weights with bfloat16 autocast; the K2 command sets
+# weights_dtype to bfloat16. Micro-batches are packed within 768 padded tokens; a step is always 8 examples.
+name: sft_gpu32
+device: cuda
+gpu: null
+allow_shared_gpu: false
+precision: bf16_autocast
+weights_dtype: float32
+optimizer: adamw_torch
+gradient_checkpointing: true
+sft_micro_batch: 1
+sft_micro_batch_tokens: 768
+checkpoints_kept: 1

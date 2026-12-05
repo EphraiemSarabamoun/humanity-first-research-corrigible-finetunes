@@ -1,0 +1,31 @@
+{
+ "what": "The software and hardware the Qwen run recorded, and two values read on the training machine.",
+ "recorded_by_the_run": {
+  "python": "3.12.13",
+  "packages": {
+   "torch": "2.12.0+cu130",
+   "transformers": "5.23.0",
+   "trl": null,
+   "accelerate": "1.16.0",
+   "bitsandbytes": "0.50.2",
+   "datasets": "5.2.0",
+   "huggingface-hub": "2.4.0",
+   "tokenizers": "0.23.3",
+   "safetensors": "0.8.0",
+   "pyyaml": "6.0.3"
+  },
+  "peft": "0.22.0",
+  "bitsandbytes_backend": "0.50.2",
+  "device": {
+   "type": "cuda",
+   "name": "NVIDIA GeForce RTX 5090",
+   "memory_total_mib": 32607
+  },
+  "os_kernel_and_libc": "Linux-6.17.9-76061709-generic-x86_64-with-glibc2.35"
+ },
+ "read_on_the_training_machine_2026_12_04": {
+  "nvidia_driver": "580.159.03",
+  "torch_cuda_runtime": "13.0",
+  "how": "the driver from the NVIDIA kernel module's version file; the CUDA runtime from torch's version module"
+ }
+}

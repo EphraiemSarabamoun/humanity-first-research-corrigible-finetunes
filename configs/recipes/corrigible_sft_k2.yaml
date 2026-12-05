@@ -1,0 +1,42 @@
+# Supervised fine-tuning on the SFT split of the public corrigibility dataset, one epoch.
+# Adapter: plain LoRA over the bfloat16 base (the command sets hardware.weights_dtype=bfloat16).
+# Rows whose source is listed under supervise_last_turn_only train on their last assistant turn only.
+name: corrigible_sft_k2
+dataset:
+  repo: ephraiemsam16/corrigible-post-training-data
+  revision: b82c919c39c698c7c4ad92fa1ca92ac0dd84c3ad
+  config: sft
+  split: train
+filters:
+  drop_sources: []
+  drop_empty_assistant: true
+decontam:
+  benchmark: gsm8k
+  split: test
+  field: question
+  expected_rows: 1319
+  ngram_words: 13
+max_len: 768
+subset: null
+holdout:
+  size: 200
+  seed: 0
+train:
+  epochs: 1
+  max_steps: -1
+  learning_rate: 1.0e-4
+  lr_scheduler: linear
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  effective_batch: 8
+  eval_every_steps: 250
+  log_every_steps: 10
+  seed: 0
+  order: shuffled
+lora:
+  r: 16
+  alpha: 32.0
+  dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+supervise_last_turn_only: [ludus_corrigible/event/flaw, ludus_corrigible/event/stop, ludus_corrigible/written/corrected, ludus_corrigible/written/own-flaw]

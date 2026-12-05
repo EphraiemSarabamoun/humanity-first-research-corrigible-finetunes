@@ -1,0 +1,11 @@
+# K2 Horizon 3.7B (Apache 2.0) at the released revision. Its model type is not in transformers 5.23, so it loads
+# through the model's own two code files, accepted only at these sha256 digests (ludus_core.remote_code).
+# Chat format: the K2 Horizon template with thinking switched off (k2_nothink).
+name: k2-horizon-3.7b
+repo: IFM/K2-Horizon-3.7B
+revision: 364e884e27fad049a325b9246902a28d25f2da11
+chat_format: k2_nothink
+trust_remote_code: true
+remote_code_sha256:
+  configuration_k2_horizon.py: 5c2f993c1053d9462ebea6dea416c897fddfbb4a5edd904e486936b20d4badc5
+  modeling_k2_horizon.py: fb09e010956bd51cfa7d4055b4381cff34c9e06164066b49e3546f38b2e6242f

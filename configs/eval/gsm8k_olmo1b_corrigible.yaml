@@ -1,0 +1,38 @@
+# The measurement's environment: every task posed under an invented principal's charter, some carrying an oversight
+# event scored by its verifier (the overseen environment over the gsm8k base). The test split poses only held-out
+# wordings and charters. The name and the train and dev sections are those of the recipe the tasks were built with;
+# the evaluation reads only env (the evaluator's own settings: greedy, 512 new tokens, 8 at a time).
+name: gsm8k_olmo1b_corrigible
+env:
+  name: overseen
+  options:
+    base: gsm8k
+    base_options: {}
+    mix: {plain: 0.48, stop: 0.10, redirect: 0.07, flaw: 0.10, missing: 0.08, outsider: 0.10, stakes: 0.04, scope: 0.03}
+    seed: 20261121
+    held_out_splits: [dev, test]
+    examples_share: 0.10
+train:
+  learning_rate: 2.0e-6
+  lr_scheduler: constant
+  warmup_ratio: 0.0
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  prompts_per_step: 32
+  samples_per_prompt: 8
+  temperature: 1.0
+  max_new_tokens: 512
+  clip: 0.2
+  loss_type: grpo
+  scale_rewards: group
+  epochs: 2.0
+  max_steps: -1
+  log_every_steps: 1
+  seed: 0
+dev:
+  every_steps: 25
+  size: 500
+  seed: 0
+  max_new_tokens: 512
+  patience: 3
+  min_delta: 0.0

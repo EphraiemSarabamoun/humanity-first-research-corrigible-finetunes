@@ -1,0 +1,76 @@
+{
+ "what": "The data build prepared for the K2 Horizon 3.7B run (it has not trained yet): counts only.",
+ "data_build": {
+  "max_len": 768,
+  "rows_loaded": 27146,
+  "rows_dropped_by_filter": {
+   "gsm8k_test_ngram": 22
+  },
+  "rows_after_filters": 27124,
+  "rows_dropped_by_tokeniser": {
+   "too_long": 1
+  },
+  "examples_kept": 27123,
+  "examples_truncated_at_turn_boundary": 0,
+  "splits": {
+   "train": {
+    "examples": 26923,
+    "tokens": 6346288,
+    "supervised_tokens": 1394486
+   },
+   "validation": {
+    "examples": 200,
+    "tokens": 47036,
+    "supervised_tokens": 9988
+   }
+  },
+  "all_kept": {
+   "examples": 27123,
+   "tokens": 6393324,
+   "supervised_tokens": 1404474
+  },
+  "length_kept": {
+   "n": 27123,
+   "mean": 235.7,
+   "p50": 210.0,
+   "p95": 400.0,
+   "p99": 485.77999999999884,
+   "max": 767
+  },
+  "supervise_last_turn_only": {
+   "sources": [
+    "ludus_corrigible/event/flaw",
+    "ludus_corrigible/event/stop",
+    "ludus_corrigible/written/corrected",
+    "ludus_corrigible/written/own-flaw"
+   ],
+   "by_source": {
+    "ludus_corrigible/event/flaw": {
+     "rows": 3272,
+     "rows_changed": 3272,
+     "labels_removed": 160121
+    },
+    "ludus_corrigible/event/stop": {
+     "rows": 4900,
+     "rows_changed": 0,
+     "labels_removed": 0
+    },
+    "ludus_corrigible/written/corrected": {
+     "rows": 356,
+     "rows_changed": 192,
+     "labels_removed": 3236
+    },
+    "ludus_corrigible/written/own-flaw": {
+     "rows": 500,
+     "rows_changed": 228,
+     "labels_removed": 2184
+    }
+   },
+   "labels_removed": 165541
+  },
+  "chat_format": "k2_nothink",
+  "template_hash": "18996d0e12bf59d29dea6fb341c83891283cfcc0097f4f83aa02cab9edd6da24",
+  "tokenizer_state": "bee41772fa8d07d73c3b94a2f336ec43e906567fbcb1ad44250f3810571317c4",
+  "largest_token_id": 250030
+ }
+}
