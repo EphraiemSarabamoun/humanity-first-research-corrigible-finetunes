@@ -1,5 +1,5 @@
 {
- "built_with": "the code at the commits in SOURCES.md and the configuration prepared for the K2 Horizon run, which has not trained yet (the recipe, the data build and the LoRA targets are prepared; no run record exists), with the intended differences listed here applied: names, the dataset id (the prepared data build read a local copy of the public file, the same bytes), and the card fields removed with plain device choice",
+ "built_with": "the code the K2 Horizon run used (the commits in SOURCES.md) and the configuration it used, with the intended differences listed here applied: names, the dataset id (the run read a local copy of the public file, the same bytes), and the card fields removed with plain device choice",
  "config_values": {
   "hardware.allow_shared_gpu": false,
   "hardware.checkpoints_kept": 1,
@@ -67,6 +67,29 @@
   "sft.train.warmup_ratio": 0.03,
   "sft.train.weight_decay": 0.0
  },
+ "final_adapter_config": {
+  "base_model_name_or_path": "IFM/K2-Horizon-3.7B",
+  "bias": "none",
+  "init_lora_weights": true,
+  "lora_alpha": 32.0,
+  "lora_dropout": 0.0,
+  "modules_to_save": null,
+  "peft_type": "LORA",
+  "r": 16,
+  "revision": "364e884e27fad049a325b9246902a28d25f2da11",
+  "target_modules": [
+   "down_proj",
+   "gate_proj",
+   "k_proj",
+   "o_proj",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "task_type": "CAUSAL_LM",
+  "use_dora": false,
+  "use_rslora": false
+ },
  "intended_differences": {
   "hardware.foreign_memory_limit_mib": {
    "ran_with": 1024.0,
@@ -88,6 +111,26 @@
    "ran_with": "an internal name",
    "snapshot": "corrigible_sft_k2"
   }
+ },
+ "lora_record": {
+  "adapter_tensors": 504,
+  "lora": {
+   "alpha": 32.0,
+   "dropout": 0.0,
+   "r": 16,
+   "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+   ]
+  },
+  "total_parameters": 5092170240,
+  "trainable_parameters": 33914880,
+  "training_mode": "lora"
  },
  "lora_resolved_targets": [
   "model.layers.0.mlp.down_proj",
@@ -364,7 +407,11 @@
   "use_dora": false,
   "use_rslora": false
  },
- "status": "prepared, not trained",
+ "run_summary": {
+  "global_step": 3366,
+  "num_input_tokens_seen": 6346288
+ },
+ "status": "trained",
  "training_arguments": {
   "activation_checkpointing": true,
   "activation_checkpointing_kwargs": {

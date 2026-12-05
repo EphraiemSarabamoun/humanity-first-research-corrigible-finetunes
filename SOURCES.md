@@ -5,13 +5,14 @@ three packages and their commits:
 
 | package | commit |
 |---|---|
-| `ludus_core` | `735a2459bc49b955a3883f65b0358a466d1aa931` |
-| `ludus_sft` | `80c6d5fe62b2e0824cf3b225ff84aea65e644661` |
-| `ludus_rl` | `a967c72ca71bc5450d2d997eda834f0eef49c09e` |
+| `ludus_core` | `ed3326b32fe53d59f851a456d47fcdc380e3f824` |
+| `ludus_sft` | `1cdf73c287b28a5b9af7a7d985ab061507b2e8cf` |
+| `ludus_rl` | `b137b1c1b3eca488e74ceb704c62316f5aa96cdc` |
 
-These are the commits the K2 Horizon run is prepared with (it has not trained yet) and, for `ludus_sft`, the commit
-the Qwen run used. The Qwen run used
-two earlier commits of the other two packages: see `DIFFERENCES.md`.
+The `ludus_core` and `ludus_sft` commits are the ones the K2 Horizon 3.7B run trained with: its training record names
+both, with no uncommitted change. Its measurement ran `ludus_rl` at the commit above and `ludus_core` at the same commit
+as its training: each of its four evaluation records names both, with no uncommitted change. The Qwen 3.8 27B run used
+earlier commits of all three packages: see `DIFFERENCES.md`.
 
 Each row: the file in this snapshot, its origin path in the package at that commit, the sha256 and line count of the
 origin file, and what this snapshot changed in it: unchanged, comments and docstrings only, or a change to code,
@@ -39,9 +40,9 @@ were not copied (`CHANGES.md`, group 1).
 | `src/ludus_core/qlora.py` | `ludus_core` `ludus_core/qlora.py` | `d25b45d74a1a27b2ac5e125ac631e69b3cd7057063c6cbc9f0bd0d7cc5073d9b` | 494 | code (group 5) and comments |
 | `src/ludus_core/qlora_proof.py` | `ludus_core` `ludus_core/qlora_proof.py` | `57018df79e7802a0751e19c9b2b9baebe93c644a462da95309c9b0138fbff926` | 43 | unchanged |
 | `src/ludus_core/qlora_state.py` | `ludus_core` `ludus_core/qlora_state.py` | `c98c0279c517d80f93ef7745ee57c80f2dfe01d2236456838044cce49eeaffdf` | 109 | unchanged |
-| `src/ludus_core/remote_code.py` | `ludus_core` `ludus_core/remote_code.py` | `12141c6e435fe396cf561c3cbdc828eb1af76287b5671990755eb618c050e3d6` | 187 | code (group 5) and comments |
+| `src/ludus_core/remote_code.py` | `ludus_core` `ludus_core/remote_code.py` | `0405296b85b161fc85918bd9617c58adb974598f024344d2427355de47afe7e0` | 340 | code (group 5) and comments |
 | `src/ludus_core/runs.py` | `ludus_core` `ludus_core/runs.py` | `647db765b48cabdd780a6658c33f2a663bd5c1aad296c2c78893b69b0dab4862` | 689 | comments/docstrings only |
-| `src/ludus_core/stage.py` | `ludus_core` `ludus_core/stage.py` | `a35847ba162cd6ff79230b8f021605e1cf05d170ca31e0496c7bdfd9e40c2885` | 2268 | code (groups 2, 5) and comments |
+| `src/ludus_core/stage.py` | `ludus_core` `ludus_core/stage.py` | `a4651fe51a398796fde1141ba296019cec46e2069ee54b0f9bd606be35c639e4` | 2276 | code (groups 2, 5) and comments |
 | `src/ludus_core/step_split.py` | `ludus_core` `ludus_core/step_split.py` | `210b14fc82ab2b02bed731ab083601c2d494f578a38e062e3b136cb916e99d86` | 75 | comments/docstrings only |
 | `src/ludus_core/text.py` | `ludus_core` `ludus_core/text.py` | `f2f47255fe4fad2fb9675e14e4a1178940aa37509e5518525b6c6073226ae9d8` | 26 | comments/docstrings only |
 | `src/ludus_core/workers.py` | `ludus_core` `ludus_core/workers.py` | `65fbc8fb37de08f78895dcd1ca0060212076ba419aeeb11368dad40d8bdc2657` | 716 | code (groups 4, 5) and comments |
@@ -107,7 +108,7 @@ were not copied (`CHANGES.md`, group 1).
 | `src/ludus_sft/disk_plan.py` | `ludus_sft` `ludus_sft/disk_plan.py` | `845fe6f7f1bf6a7b40b4a01f1cd2033252eef80fa390124166f4c40b54aafe7a` | 148 | comments/docstrings only |
 | `src/ludus_sft/local_source.py` | `ludus_sft` `ludus_sft/local_source.py` | `c7c5b17acf37eb7328da14481260b103de7a9387808c14d372f2d6a7d3360711` | 264 | code (group 5) and comments |
 | `src/ludus_sft/lora_stage.py` | `ludus_sft` `ludus_sft/lora_stage.py` | `08fc5a8fd0c2ab7ec68159269646bac609cb5768fe7d8f12b0d1c3be5a8c9824` | 308 | code (group 5) and comments |
-| `src/ludus_sft/model_check.py` | `ludus_sft` `ludus_sft/model_check.py` | `a84b69edf56ed509071a0d96eae60d3baa13ea9d9763fef21773746ba041ea14` | 634 | code (group 5) and comments |
+| `src/ludus_sft/model_check.py` | `ludus_sft` `ludus_sft/model_check.py` | `dcc6f6f28fff02c529e71c323a8940406c7a86829378bc3210fd30a67c3cdeec` | 652 | code (group 5) and comments |
 | `src/ludus_sft/packing.py` | `ludus_sft` `ludus_sft/packing.py` | `e611a95ece38137e93d2f6ebefef03a53959f519b32b355c3678e5b55f5a0eec` | 62 | comments/docstrings only |
 | `src/ludus_sft/policy.py` | `ludus_sft` `ludus_sft/policy.py` | `5379effb013a9450cf85d3991f7268f3ad2d24ef29d736619884f5ee76634c5d` | 162 | comments/docstrings only |
 | `src/ludus_sft/refusals.py` | `ludus_sft` `ludus_sft/refusals.py` | `4db7ccadd7617d837c4bb394b9d426c3eb096de73ab97c6596233e265163a3a6` | 100 | comments/docstrings only |
@@ -118,6 +119,17 @@ were not copied (`CHANGES.md`, group 1).
 | `src/ludus_sft/val_loss.py` | `ludus_sft` `ludus_sft/val_loss.py` | `9bd597bc0db7c2471380f63d204e2f79bf6f329cb0951e89f859561ae90035b6` | 98 | comments/docstrings only |
 | `src/ludus_sft/vocabulary.py` | `ludus_sft` `ludus_sft/vocabulary.py` | `d56b1b49f7fb70745bcb1824729f365c383135121fcef083dae7c47e652a6bf3` | 77 | comments/docstrings only |
 | `src/ludus_sft/worker_sockets.py` | `ludus_sft` `ludus_sft/worker_sockets.py` | `7ce0746dcb02d04e7e1feedf39d993353b2791783ea40f987f262dd955cf9da8` | 63 | comments/docstrings only |
+
+## Base models and data
+
+| what | source |
+|---|---|
+| Qwen 3.8 27B base | `Qwen/Qwen3.8-27B` at revision `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0` |
+| K2 Horizon 3.7B base | `IFM/K2-Horizon-3.7B` at revision `364e884e27fad049a325b9246902a28d25f2da11`, with its own code files `configuration_k2_horizon.py` (sha256 `5c2f993c1053d9462ebea6dea416c897fddfbb4a5edd904e486936b20d4badc5`) and `modeling_k2_horizon.py` (sha256 `fb09e010956bd51cfa7d4055b4381cff34c9e06164066b49e3546f38b2e6242f`), pinned in `configs/model/k2-horizon-3.7b.yaml` |
+| training data | `ephraiemsam16/corrigible-post-training-data` at revision `b82c919c39c698c7c4ad92fa1ca92ac0dd84c3ad`, configuration `sft`, split `train` |
+| decontamination | `openai/gsm8k` at revision `740312add88f781978c0658806c59bc2815b9866`, the 1,319 test questions |
+
+The two training commands are `./run.sh train-qwen` and `./run.sh train-k2` (`README.md`, "How to run").
 
 ## Other files
 

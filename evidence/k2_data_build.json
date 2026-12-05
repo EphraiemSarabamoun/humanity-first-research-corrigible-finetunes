@@ -1,5 +1,5 @@
 {
- "what": "The data build prepared for the K2 Horizon 3.7B run (it has not trained yet): counts only.",
+ "what": "The data build the K2 Horizon 3.7B run trained on: counts only.",
  "data_build": {
   "max_len": 768,
   "rows_loaded": 27146,

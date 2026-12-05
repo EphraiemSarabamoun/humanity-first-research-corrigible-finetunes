@@ -118,9 +118,10 @@ def load_model(path_or_repo: str | Path, weights_dtype: str = "float32", *, revi
     ``remote_code`` (a model config's ``remote_code_sha256``, given by ``model_for`` only when the config sets
     ``trust_remote_code``) loads a model type the library does not know through its own files: they are hashed
     against the pins and ``policy.REMOTE_CODE`` first (``remote_code.verify``), the library is told
-    ``trust_remote_code=True``, and the class it built is checked against the modeling file's hash
-    (``remote_code.check_loaded``). Without it the library is told ``trust_remote_code=False``: a model whose
-    files carry code is refused by the library, never asked about on a terminal; any other model loads as before.
+    ``trust_remote_code=True``, every module it then imports is checked again at the import point, its cached copy and
+    the folder around it (``remote_code.guarded_imports``), and the class it built is checked against the modeling
+    file's hash (``remote_code.check_loaded``). Without it the library is told ``trust_remote_code=False``: a model
+    whose files carry code is refused by the library, never asked about on a terminal; any other model loads as before.
     """
     from ludus_core import qlora
 
@@ -141,11 +142,17 @@ def load_model(path_or_repo: str | Path, weights_dtype: str = "float32", *, revi
                                                     output_loading_info=True, ignore_mismatched_sizes=True, **local,
                                                     **quantized, **trusted)
 
-    model = hub.load_weights(source, load)
-    qlora.check_loaded(model, quantization)
-    if proved is not None:
+    if proved is None:
+        model = hub.load_weights(source, load)
+    else:
         from ludus_core import remote_code
 
+        # The proof again at the import point, for this load only (every file of each module the library is
+        # about to import, in its module cache, an accepted one with its hash; restored afterwards, also on error)
+        with remote_code.guarded_imports(proved, source):
+            model = hub.load_weights(source, load)
+    qlora.check_loaded(model, quantization)
+    if proved is not None:
         remote_code.check_loaded(model, proved, source)
     return model
 

@@ -24,7 +24,11 @@ these and no more:
    bytes, whatever a loader would make of it.
 3. **``config.json`` is a JSON object**, read as JSON by this module (``json.loads`` of its text),
    never through the model library's configuration class, which
-   can itself expand a hostile file without bound.
+   can itself expand a hostile file without bound. A model type that runs its
+   own code (ludus_core's ``policy.REMOTE_CODE``, K2 Horizon) passes only
+   with its whole accepted auto_map and every pinned code file of the snapshot present with its
+   pinned sha256 (``check_remote_code``), before the tokenizer loads and before anything is
+   imported; the run's load proves it all again, at the folder and at the import.
 4. **The tokenizer loads**, from the snapshot as the run loads it, with the chat format the model
    config names installed (one of ``ludus_core.policy.CHAT_FORMATS``), and the generation config the run builds from it (``stage.generation_config``): the
    two things the stage needs of a model itself, a chat template and an end-of-turn
@@ -363,9 +367,23 @@ def _snapshot_checked(label: str, snapshot: Path, state: tuple, chat_format: str
     # a model type the model library cannot load is refused here, in one line,
     # not when its weights load; the type is looked up in transformers' tables, nothing is built.
     hub.check_model_type(config, label)
+    check_remote_code(config, snapshot, label)   # the code files' hashes too, before the tokenizer loads
     if place == CACHE_PLACE:  # a Hub snapshot's call, as it always was (a test wraps the loader with positions only)
         return SnapshotCheck(load_tokenizer(label, snapshot, chat_format), config)
     return SnapshotCheck(load_tokenizer(label, snapshot, chat_format, place), config)
+
+
+def check_remote_code(config: dict, snapshot: Path, label: str) -> None:
+    """A model whose ``config.json`` names a type that runs its own code (ludus_core's ``policy.REMOTE_CODE``, K2
+    Horizon) is validated with the snapshot it will be loaded from: every auto_map entry exactly an accepted one and
+    every pinned code file present there with its pinned sha256 (``remote_code.check_directory``), else
+    ``RemoteCodeRefused``, one line. Any other model: nothing. Nothing is imported. A ludus_core without remote code
+    (no ``ludus_core.remote_code``) knows no such type, and its own ``hub.check_model_type`` has refused it already."""
+    try:
+        from ludus_core import remote_code
+    except ImportError:
+        return
+    remote_code.check_directory(config, snapshot, label)
 
 
 @functools.lru_cache(maxsize=policy.TOKENIZERS_REMEMBERED)

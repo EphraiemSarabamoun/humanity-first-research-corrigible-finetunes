@@ -6,7 +6,7 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export PYTHONPATH="$HERE/src${EXTRA_PYTHONPATH:+:$EXTRA_PYTHONPATH}"
 export PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
 export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$HERE/runtime/cache/datasets}"
-export HF_MODULES_CACHE="${HF_MODULES_CACHE:-$HERE/runtime/cache/modules}"      # where the K2 model's pinned code files are copied
+export HF_MODULES_CACHE="${HF_MODULES_CACHE:-$HERE/runtime/cache/modules}"      # where a model's own code is copied (run.sh: K2's own folder per process)
 export TORCH_HOME="${TORCH_HOME:-$HERE/runtime/cache/torch}"
 export TRITON_CACHE_DIR="${TRITON_CACHE_DIR:-$HERE/runtime/cache/triton}"
 export HF_HUB_DISABLE_TELEMETRY=1

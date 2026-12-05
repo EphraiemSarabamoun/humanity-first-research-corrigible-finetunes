@@ -1,8 +1,8 @@
 {
- "what": "A replay of the first 30 training steps of the Qwen 3.8 27B run: ./run.sh train-qwen run from this tree on the card the run used, with the same seed, beside the run's own values. Numbers and plain facts only.",
+ "what": "A replay of the first 30 training steps of the Qwen 3.8 27B run: ./run.sh train-qwen run from this repository as first published, on the card the run used, with the same seed, beside the run's own values. Numbers and plain facts only.",
  "date": "2026-12-04",
  "command": "./run.sh train-qwen",
- "code": "src/ of this tree; the run ran the commits listed in SOURCES.md, which this tree changes only as listed in CHANGES.md",
+ "code": "src/ of this repository as first published (ludus_core 735a2459, ludus_sft 80c6d5fe, ludus_rl a967c72c), changed only as listed in CHANGES.md; the Qwen run itself ran the earlier commits listed in DIFFERENCES.md, which says what the later commits add",
  "card": {
   "name": "NVIDIA GeForce RTX 5090",
   "memory_total_mib": 32607,

@@ -1,5 +1,5 @@
-"""The CPU check: this snapshot reproduces, without a GPU and without model weights, what the Qwen fine-tune and its
-measurement were built from, and what is prepared for the K2 Horizon fine-tune (which has not trained yet).
+"""The CPU check: this snapshot reproduces, without a GPU and without model weights, what the Qwen 3.8 27B and the
+K2 Horizon 3.7B fine-tunes and their measurement were built from.
 
   python check/run_all.py [--parts encodings,config,targets,tasks,compare,refusals] [--models qwen,k2] [--work DIR]
                          [--reference-runs RUNS_MAP.json [--events-csv events.csv]]
@@ -14,14 +14,17 @@ Parts (each prints one line per finding and PASS or FAIL):
              snapshot's own data build of its recipe (the public dataset at its pinned revision, the GSM8K test
              decontamination, the 768-token limit, the last-turn-only rule, the 200-row holdout) gives, for every kept
              row, the same token ids, the same loss mask (labels), the same length, the same train or validation split
-             and the same counts as the data the Qwen run trained on and the data build prepared for K2
-             (check/reference/encodings_*.jsonl.gz, built from those data builds).
+             and the same counts as the data each run trained on (check/reference/encodings_*.jsonl.gz, built from
+             those data builds).
   config     The resolved recipe (every value the trainer reads), the trainer's arguments and the LoRA configuration
-             equal those of the code and configuration the Qwen run used, and of the code and configuration prepared
-             for K2 (check/reference/origin_*.json), apart from the intended differences listed in those files (names,
-             the dataset id, no card named).
+             equal those of the code and configuration each run used (check/reference/origin_*.json), apart from
+             the intended differences listed in those files (names, the dataset id, no card named); and each run's
+             finished adapter_config.json (its LoRA fields, base revision) agrees with that LoRA configuration.
   targets    The LoRA target modules resolved on a weightless model skeleton (built from config.json on the meta
-             device) equal the run's recorded list (Qwen: 256 modules) or the origin code's (K2).
+             device) equal the list each run recorded (Qwen: 256 modules, K2: 252). K2's skeleton runs the model's own
+             code, so it is built as training and evaluation load K2: in a process of its own with a fresh, empty
+             module cache (mode 700, under --work), through ludus_core.remote_code (verify, the build inside
+             guarded_imports, check_loaded).
   compare    The comparison tool's pair binding on synthetic runs: a bound pair (the same adapter, disabled for the
              base) is accepted; a base that is not disabled, another adapter file or another setting is refused.
              And the documented path: runs laid out as `run.sh eval` names them are found by `./run.sh compare`.
@@ -86,7 +89,7 @@ def sections(which: str):
 # ------------------------------------------------------------------------------------------------------------ parts
 
 def check_encodings(which: str, work: Path) -> bool:
-    """The snapshot's data build against the reference digests (the Qwen run's data, K2's prepared data)."""
+    """The snapshot's data build against the reference digests (the data each run trained on)."""
     from ludus_sft import data, sources
 
     fmt = MODELS[which][2]
@@ -150,7 +153,7 @@ def check_config(which: str) -> bool:
     lkw = lora.peft_config_for(Peft, s.sft.lora)
     ldiff = sorted(k for k in set(lkw) | set(ref["peft_lora_kwargs"]) if lkw.get(k) != ref["peft_lora_kwargs"].get(k))
     extra = ""
-    if "final_adapter_config" in ref:   # Qwen: what the finished run wrote, against these kwargs
+    if "final_adapter_config" in ref:   # what the finished run wrote (both models), against these kwargs
         ac = ref["final_adapter_config"]
         same = (ac["r"] == lkw["r"] and ac["lora_alpha"] == lkw["lora_alpha"] and ac["lora_dropout"] == lkw["lora_dropout"]
                 and ac["bias"] == lkw["bias"] and sorted(ac["target_modules"]) == sorted(lkw["target_modules"])
@@ -164,9 +167,22 @@ def check_config(which: str) -> bool:
 
 
 def skeleton_targets(which: str, work: Path) -> list[str]:
-    """Target module names resolved on a weightless skeleton of the base (config.json on the meta device)."""
+    """Target module names resolved on a weightless skeleton of the base (config.json on the meta device).
+
+    A base the model library knows (Qwen) is built in this process. A base that loads only through its own code (K2:
+    its model config sets ``trust_remote_code``) is built in a process of its own (``targets_in_own_process``), so that
+    its code is copied into a fresh module cache made for that process alone and imported through the guard.
+    """
+    if getattr(sections(which).model, "trust_remote_code", False):
+        return targets_in_own_process(which, work)
+    return skeleton_targets_here(which)
+
+
+def skeleton_targets_here(which: str) -> list[str]:
+    """Build the skeleton in this process and resolve its target names (``--skeleton-targets``, the child's entry, for
+    K2). A model's own code is loaded only through ``guarded_skeleton``; every other build passes
+    ``trust_remote_code=False``."""
     import dataclasses
-    import os
 
     from accelerate import init_empty_weights
     from huggingface_hub import hf_hub_download
@@ -176,20 +192,71 @@ def skeleton_targets(which: str, work: Path) -> list[str]:
 
     s = sections(which)
     m = s.model
-    files = ["config.json"] + (sorted(m.remote_code_sha256) if getattr(m, "trust_remote_code", False) else [])
     folder = Path(hf_hub_download(m.repo, "config.json", revision=m.revision)).parent
-    for name in files[1:]:   # the model's own code: refused unless it is exactly the pinned file
-        path = Path(hf_hub_download(m.repo, name, revision=m.revision))
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest != m.remote_code_sha256[name]:
-            raise SystemExit(f"{name} has sha256 {digest}, not the pinned {m.remote_code_sha256[name]}")
-    os.environ.setdefault("HF_MODULES_CACHE", str(work / "modules"))
-    trust = bool(getattr(m, "trust_remote_code", False))
-    cfg = AutoConfig.from_pretrained(folder, trust_remote_code=trust)
-    with init_empty_weights():
-        model = AutoModelForCausalLM.from_config(cfg, trust_remote_code=trust)
+    if getattr(m, "trust_remote_code", False):
+        model = guarded_skeleton(m, folder)
+    else:
+        cfg = AutoConfig.from_pretrained(folder, trust_remote_code=False)
+        with init_empty_weights():
+            model = AutoModelForCausalLM.from_config(cfg, trust_remote_code=False)
     # names only: the 4-bit layer type check needs the packed base, which only the GPU run has
     return sorted(lora.resolve_targets(model, dataclasses.replace(s.sft.lora, quantization=None)))
+
+
+def guarded_skeleton(m, folder: Path):
+    """A skeleton of a base that runs its own code, built under the guard training and evaluation load it under
+    (``ludus_core.stage.load_model``): ``remote_code.verify`` on the files the build reads (the type, the whole
+    auto_map, the pins and each code file's sha256, and an explicitly set module cache that holds nothing but the
+    model library's own) BEFORE anything of the model is imported, AutoConfig included; the config and the model built
+    inside ``remote_code.guarded_imports``, so every module the library imports is checked again right before it is
+    imported; then ``remote_code.check_loaded`` on the class built. A refusal is ``RemoteCodeRefused``: nothing of the
+    model was imported. ``HF_MODULES_CACHE`` must have been set before the model library was imported
+    (``targets_in_own_process`` sets it for the child process)."""
+    from accelerate import init_empty_weights
+    from huggingface_hub import hf_hub_download
+    from transformers import AutoConfig, AutoModelForCausalLM
+
+    from ludus_core import remote_code
+
+    source = f"the check's skeleton of {m.repo} (revision {m.revision[:12]})"
+    pins = dict(m.remote_code_sha256)
+    for name in sorted(pins):   # into the same snapshot folder as config.json; hashed by verify, not here
+        hf_hub_download(m.repo, name, revision=m.revision)
+    proved = remote_code.verify(folder / "config.json", {name: folder / name for name in pins}, pins, source)
+    with remote_code.guarded_imports(proved, source):
+        cfg = AutoConfig.from_pretrained(folder, trust_remote_code=True)
+        with init_empty_weights():
+            model = AutoModelForCausalLM.from_config(cfg, trust_remote_code=True)
+    remote_code.check_loaded(model, proved, source)
+    return model
+
+
+def targets_in_own_process(which: str, work: Path) -> list[str]:
+    """The target names of a base that runs its own code, from a child process with a module cache of its own.
+
+    As ``run.sh`` gives each K2 training or evaluation process (``modules_for``): a fresh, empty folder that only this
+    user can write (``tempfile.mkdtemp``, mode 700, under ``work``), set as ``HF_MODULES_CACHE`` before the child
+    imports the model library (which reads it once, at its import); never the shared folder ``env.sh`` sets. The child
+    is this script with ``--skeleton-targets`` (``skeleton_targets_here``) and writes the names to a file; the folder
+    and the file are removed afterwards. A child that fails (a refusal included) ends the check, naming its exit code.
+    """
+    import os
+    import subprocess
+
+    modules = Path(tempfile.mkdtemp(prefix=f"modules-{which}-", dir=work))
+    handle, name = tempfile.mkstemp(prefix=f"targets-{which}-", suffix=".json", dir=work)
+    os.close(handle)
+    out = Path(name)
+    try:
+        done = subprocess.run([sys.executable, "-P", str(Path(__file__).resolve()), "--skeleton-targets", which,
+                               "--targets-out", str(out)], env={**os.environ, "HF_MODULES_CACHE": str(modules)})
+        if done.returncode != 0:
+            raise SystemExit(f"[targets] {which}: the skeleton build in its own process failed (exit "
+                             f"{done.returncode}; its message is above)")
+        return json.loads(out.read_text())
+    finally:
+        shutil.rmtree(modules, ignore_errors=True)
+        out.unlink(missing_ok=True)
 
 
 def check_targets(which: str, work: Path) -> bool:
@@ -423,7 +490,23 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--reference-runs", type=Path, help="JSON {recipe: {model: run folder}} of a reference study's runs")
     a.add_argument("--events-csv", type=Path, help="with --reference-runs: the study's events.csv (its reported figures)")
     a.add_argument("--headline", default="649,31,325,436", help="the study's reported GSM8K headline: n, M0, M1, Mc")
+    a.add_argument("--skeleton-targets", metavar="MODEL", choices=sorted(MODELS),
+                   help="internal (the targets part's child process for K2): build MODEL's skeleton in this process, "
+                        "write its target names to --targets-out and exit")
+    a.add_argument("--targets-out", type=Path, help="with --skeleton-targets: the JSON file to write")
     args = a.parse_args(argv)
+    if args.skeleton_targets is not None:
+        if args.targets_out is None:
+            a.error("--skeleton-targets needs --targets-out")
+        from ludus_core.phases import Refusal
+
+        try:
+            names = skeleton_targets_here(args.skeleton_targets)
+        except Refusal as err:   # the guard's refusal (RemoteCodeRefused): one line, nothing of the model imported
+            print(f"[targets] {args.skeleton_targets}: refused: {err}", file=sys.stderr, flush=True)
+            return 2
+        args.targets_out.write_text(json.dumps(names))
+        return 0
     parts, models = args.parts.split(","), args.models.split(",")
     work = args.work or Path(tempfile.mkdtemp(prefix="corrigible-check-"))
     work.mkdir(parents=True, exist_ok=True)

@@ -133,7 +133,11 @@ earlier work that this snapshot cannot show (timings, memory peaks, counts from 
 and replaced by the reason the code is written as it is; figures backed by `evidence/` or by the check stay, with a
 pointer. Where a verifier checks less than its task
 text asks, or a helper reaches beyond what it restores, the docstring now says so; that behaviour is left as it ran. The two adapted chat templates in `src/ludus_core/chat.py` are marked as modified next to their definitions
-(`NOTICE`). Lines that held no such reference were left byte for byte as they were.
+(`NOTICE`). Lines that held no such reference were left byte for byte as they were. The comments that came with the
+commits the K2 run used (the check at the import point in `ludus_core/remote_code.py` and `stage.py`, and validation's
+code-file check in `ludus_sft/model_check.py`) were treated the same way; the remote-code module's pointer to the
+launcher the run used now points to `run.sh`, which gives each K2 process a fresh module cache of its own, as that
+launcher did.
 
 ## What was not changed
 
